@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>闲云 · 附魔系统大全（动态生成版）</title>
+    <style>
+        :root {
+            --primary: #009688;
+            --primary-light: #4dd0e1;
+            --bg-light: #e0f7fa;
+            --card-bg: #ffffff;
+            --text: #263238;
+            --border: #b2dfdb;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+            background: var(--bg-light);
+            color: var(--text);
+            padding: 16px;
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 150, 136, 0.15);
+        }
+
+        h1 {
+            color: var(--primary);
+            text-align: center;
+            font-size: 1.9rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .info-card {
+            background-color: var(--bg-light) !important;
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input,
+        .search-bar select,
+        .search-bar button {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.92rem;
+            background: #f8fdfe;
+            min-width: 140px;
+        }
+
+        .search-bar button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .nav-links a {
+            background: #f1f8e9;
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.88rem;
+            border: 1px solid #c8e6c9;
+        }
+
+        .tool-card {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border);
+        }
+
+        .tool-card h3 {
+            margin: 0 0 12px;
+            color: var(--primary);
+            font-size: 1.3rem;
+            border-bottom: 2px dashed #e0f2f1;
+            padding-bottom: 6px;
+        }
+
+        .armor-card {
+            background: #f8fdfe;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 1px solid #e0f7fa;
+            position: relative;
+        }
+
+        .armor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .armor-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .toggle-btn {
+            background: #e0f7fa;
+            border: 1px solid #b2dfdb;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .details-table {
+            margin-top: 12px;
+            opacity: 1;
+            max-height: 800px;
+            overflow: hidden;
+            transition: opacity 0.3s ease, max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .details-table.collapsed {
+            opacity: 0;
+            max-height: 0;
+            margin-top: 0;
+        }
+
+        .compact-table {
+            font-size: 0.85rem;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .compact-table th,
+        .compact-table td {
+            padding: 6px 4px;
+            text-align: center;
+            border: 1px solid #b2dfdb;
+            line-height: 1.3;
+        }
+        .compact-table th {
+            background: #e8f5f4;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.82rem;
+        }
+
+        .quality {
+            font-weight: bold;
+            margin-left: 6px;
+        }
+        .quality[data-tier="普通"] { color: #666666; }
+        .quality[data-tier="稀有"]   { color: #4caf50; }
+        .quality[data-tier="史诗"]   { color: #9c27b0; }
+        .quality[data-tier="传说"]   { color: #ff9800; }
+        .quality[data-tier="神话"]   {
+            color: #f44336;
+            text-shadow: 0 0 4px rgba(244, 67, 54, 0.25);
+        }
+
+        .price {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            h1 { font-size: 1.5rem; }
+            .search-bar { flex-direction: column; }
+            .nav-links { justify-content: flex-start; }
+            body { font-size: 13px; }
+            .compact-table th,
+            .compact-table td {
+                padding: 5px 3px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>闲云 · 附魔系统大全</h1>
+
+        <div class="tool-card info-card">
+            <h3>📕 附魔系统说明</h3>
+            <ul style="padding-left: 20px; margin: 10px 0; line-height: 1.6;">
+                <li>附魔为高阶内容，需投入较多资源。</li>
+                <li>每次附魔需消耗<strong>金币</strong>与<strong>附魔之眼</strong>（通过每日任务获取）。</li>
+                <li><strong>获取方式</strong>：可在主城<strong>附魔师</strong>处用材料抽取附魔书，或向其他玩家<strong>收购</strong>已有附魔书。</li>
+                <li>抽到不需要的附魔书，可<strong>出售给其他玩家</strong>换取金币或交换所需附魔。</li>
+            </ul>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="搜索附魔名称（如：近破者、灵魂三叉戟）" autocomplete="off">
+            <select id="qualityFilter">
+                <option value="">全部品质</option>
+                <option value="普通">普通</option>
+                <option value="稀有">稀有</option>
+                <option value="史诗">史诗</option>
+                <option value="传说">传说</option>
+                <option value="神话">神话</option>
+            </select>
+            <select id="toolFilter">
+                <option value="">全部工具</option>
+                <option value="剑">剑</option>
+                <option value="镐">镐</option>
+                <option value="斧头">斧头</option>
+                <option value="锄头">锄头</option>
+                <option value="铲子">铲子</option>
+                <option value="头盔">头盔</option>
+                <option value="胸甲">胸甲</option>
+                <option value="裤子">裤子</option>
+                <option value="靴子">靴子</option>
+                <option value="鞘翅">鞘翅</option>
+                <option value="剪刀">剪刀</option>
+                <option value="钓鱼竿">钓鱼竿</option>
+                <option value="三叉戟">三叉戟</option>
+                <option value="盾牌">盾牌</option>
+                <option value="弓">弓</option>
+                <option value="弩">弩</option>
+                <option value="刷子">刷子</option>
+            </select>
+            <button onclick="filterContent()">筛选</button>
+            <button onclick="resetFilters()">重置</button>
+        </div>
+
+        <div class="nav-links" id="navLinks"></div>
+
+        <div id="content"></div>
+        <div id="noResults" style="text-align: center; color: #999; margin-top: 20px; display: none;">
+            🕵️‍♂️ 没有找到符合条件的附魔。
+        </div>
+    </div>
+
+    <script>
+        // ====== 附魔数据定义（核心优化点）======
+        const enchantments = [
+            {
+                name: "近破者",
+                tools: ["弩"],
+                quality: "传说",
+                baseEffect: "弩箭射中目标距离越近伤害越高最高{damage}点伤害同时给予目标击退",
+                effectRules: { damage: { base: 3, perLevel: 3 } },
+                conflicts: "",
+                priceBase: 3000,
+                pricePerLevel: 1000
+            },
+            {
+                name: "灵魂三叉戟",
+                tools: ["三叉戟"],
+                quality: "传说",
+                baseEffect: "潜行时发射或使用三叉戟攻击时对{range}方块内的敌人造成{damage}点额外伤害",
+                effectRules: { range: { base: 1, perLevel: 1 }, damage: { base: 10, perLevel: 5 } },
+                conflicts: "升级咯",
+                priceBase: 4000,
+                pricePerLevel: 1200
+            },
+            {
+                name: "瘟疫蔓延",
+                tools: ["三叉戟"],
+                quality: "传说",
+                baseEffect: "你的三叉戟在降落时有{chance}%的几率生成一团毒云",
+                effectRules: { chance: { base: 10, perLevel: 10 } },
+                conflicts: "",
+                priceBase: 2500,
+                pricePerLevel: 800
+            },
+            {
+                name: "矿物透视",
+                tools: ["镐子"],
+                quality: "传说",
+                baseEffect: "使{range}方块内的矿石发光持续{duration}秒",
+                effectRules: { range: { base: 5, perLevel: 2 }, duration: { base: 2, perLevel: 1 } },
+                conflicts: "",
+                priceBase: 3500,
+                pricePerLevel: 900
+            },
+            {
+                name: "斧刃",
+                tools: ["斧头"],
+                quality: "传说",
+                baseEffect: "为狂舞挥打增加{melee}点近战伤害和{splash}点溅射伤害",
+                effectRules: { melee: { base: 2, perLevel: 2 }, splash: { base: 4, perLevel: 4 } },
+                conflicts: "锋利，一剑开天门，浴血狂战",
+                priceBase: 2800,
+                pricePerLevel: 900
+            },
+            {
+                name: "人体火箭",
+                tools: ["鞘翅"],
+                quality: "传说",
+                baseEffect: "有{chance}%的几率不消耗烟花",
+                effectRules: { chance: { base: 10, perLevel: 10 } },
+                conflicts: "",
+                priceBase: 2000,
+                pricePerLevel: 600
+            },
+            {
+                name: "灵火炼矿",
+                tools: ["镐子"],
+                quality: "传说",
+                baseEffect: "自动熔炼矿物",
+                effectRules: {},
+                conflicts: "精准采集",
+                priceBase: 5000,
+                pricePerLevel: 0,
+                maxLevel: 1
+            },
+            {
+                name: "落羽",
+                tools: ["鞘翅"],
+                quality: "传说",
+                baseEffect: "穿上时获得缓降{level}效果",
+                effectRules: { level: { base: 1, perLevel: 0.35, floor: true } },
+                conflicts: "",
+                priceBase: 1800,
+                pricePerLevel: 500
+            },
+            {
+                name: "连锁挖掘",
+                tools: ["铲子"],
+                quality: "传说",
+                baseEffect: "挖掘{blocks}的方块",
+                effectRules: { blocks: { base: 1, perLevel: 1 } },
+                conflicts: "",
+                priceBase: 2200,
+                pricePerLevel: 700
+            },
+            {
+                name: "巡航箭",
+                tools: ["弓", "弩"],
+                quality: "传说",
+                baseEffect: "自动瞄准{range}格以内的怪物",
+                effectRules: { range: { base: 9, perLevel: 1 } },
+                conflicts: "",
+                priceBase: 3200,
+                pricePerLevel: 800
+            },
+            {
+                name: "雷管爆破",
+                tools: ["镐子"],
+                quality: "传说",
+                baseEffect: "潜行时右键挖掘3x3区域的方块 CD:{cd}秒",
+                effectRules: { cd: { base: 140, perLevel: -10 } },
+                conflicts: "心灵感应",
+                priceBase: 4500,
+                pricePerLevel: 1000
+            },
+            {
+                name: "均衡之刃",
+                tools: ["剑"],
+                quality: "传说",
+                baseEffect: "攻击时增加{damage}点近战伤害",
+                effectRules: { damage: { base: 3, perLevel: 3 } },
+                conflicts: "一剑开天门",
+                priceBase: 2600,
+                pricePerLevel: 800
+            },
+            {
+                name: "爆裂魔法",
+                tools: ["裤子"],
+                quality: "传说",
+                baseEffect: "死亡时自爆同时对{range}格内造成{damage}伤害",
+                effectRules: { range: { base: 0.50, perLevel: 0.50 }, damage: { base: 5, perLevel: 5 } },
+                conflicts: "",
+                priceBase: 3800,
+                pricePerLevel: 1100
+            },
+            {
+                name: "一剑",
+                tools: ["剑"],
+                quality: "传说",
+                baseEffect: "对处于90%生命值以上时目标造成{damage}的真实伤害",
+                effectRules: { damage: { base: 3, perLevel: 3 } },
+                conflicts: "一剑开天门",
+                priceBase: 4200,
+                pricePerLevel: 1300
+            },
+            {
+                name: "陶片透视",
+                tools: ["刷子"],
+                quality: "传说",
+                baseEffect: "使{range}方块内的可疑方块发光持续{duration}秒",
+                effectRules: { range: { base: 5, perLevel: 2 }, duration: { base: 2, perLevel: 1 } },
+                conflicts: "",
+                priceBase: 3000,
+                pricePerLevel: 800
+            },
+            {
+                name: "怒之领域",
+                tools: ["剑"],
+                quality: "传说",
+                baseEffect: "右键向前闪现同时增加{damage}点近战伤害,持续{duration}秒",
+                effectRules: { damage: { base: 3, perLevel: 2 }, duration: { base: 17, perLevel: 2 } },
+                conflicts: "一剑开天门",
+                priceBase: 4800,
+                pricePerLevel: 1400
+            },
+            {
+                name: "星闪",
+                tools: ["胸甲"],
+                quality: "传说",
+                baseEffect: "在盔甲附魔有金蝉脱壳时增加{chance}%的闪避概率",
+                effectRules: { chance: { base: 1.20, perLevel: 1.20 } },
+                conflicts: "",
+                priceBase: 5500,
+                pricePerLevel: 1500
+            },
+            {
+                name: "生命泉涌",
+                tools: ["锄头"],
+                quality: "传说",
+                baseEffect: "急速恢复{heal}点生命值 CD:{cd}秒",
+                effectRules: { heal: { base: 12, perLevel: 3 }, cd: { base: 140, perLevel: -10 } },
+                conflicts: "",
+                priceBase: 4000,
+                pricePerLevel: 1000
+            },
+            {
+                name: "痛贯天灵",
+                tools: ["头盔", "胸甲", "裤子", "靴子"],
+                quality: "传说",
+                baseEffect: "增加{damage}点伤害",
+                effectRules: { damage: { base: 1, perLevel: 1 } },
+                conflicts: "",
+                priceBase: 3000,
+                pricePerLevel: 800
+            },
+            {
+                name: "雷神",
+                tools: ["弓", "弩"],
+                quality: "传说",
+                baseEffect: "有{chance}%的几率向你的对手施放{lightning}闪电",
+                effectRules: { chance: { base: 10, perLevel: 10 }, lightning: { base: 1, perLevel: 0.5, floor: true } },
+                conflicts: "",
+                priceBase: 5000,
+                pricePerLevel: 1500
+            },
+            {
+                name: "疾驰",
+                tools: ["胸甲"],
+                quality: "传说",
+                baseEffect: "减少{reduce}%冲刺时的饥饿消耗",
+                effectRules: { reduce: { base: 10, perLevel: 10 } },
+                conflicts: "",
+                priceBase: 2500,
+                pricePerLevel: 700
+            }
+        ];
+
+        // 工具类型映射（用于生成锚点）
+// 工具映射（用于生成锚点，避免中文 ID）
+const toolMap = {
+    "剑": "sword",
+    "斧头": "axe",
+    "镐子": "pickaxe",
+    "铲子": "shovel",
+    "锄头": "hoe",
+    "头盔": "helmet",
+    "胸甲": "chestplate",
+    "护腿": "leggings",
+    "靴子": "boots",
+    "弓": "bow",
+    "弩": "crossbow",
+    "钓鱼竿": "fishing_rod",
+    "三叉戟": "trident",
+    "盾牌": "shield",
+    "鞘翅": "elytra"
+};
+
+function generateEnchantmentHTML() {
+    const content = document.getElementById("content");
+    const navLinks = document.getElementById("navLinks");
+
+    // 收集所有唯一工具类型
+    const allTools = new Set();
+    enchantments.forEach(e => e.tools.forEach(t => allTools.add(t)));
+    const sortedTools = Array.from(allTools).sort();
+
+    // 生成导航链接
+    navLinks.innerHTML = sortedTools.map(tool => {
+        const anchor = toolMap[tool] || tool.toLowerCase().replace(/\s+/g, '_');
+        return `<a href="#${anchor}">${tool}</a>`;
+    }).join('');
+
+    // 按工具分组
+    const grouped = {};
+    enchantments.forEach(enchant => {
+        enchant.tools.forEach(tool => {
+            if (!grouped[tool]) grouped[tool] = [];
+            grouped[tool].push(enchant);
+        });
+    });
+
+    content.innerHTML = '';
+    sortedTools.forEach(tool => {
+        const anchor = toolMap[tool] || tool.toLowerCase().replace(/\s+/g, '_');
+        const toolCard = document.createElement('div');
+        toolCard.id = anchor;
+        toolCard.className = 'tool-card';
+        toolCard.innerHTML = `<h3>${tool}类附魔</h3>`;
+
+        const enchants = grouped[tool] || [];
+        enchants.forEach(enchant => {
+            const card = document.createElement('div');
+            card.className = 'armor-card';
+            card.setAttribute('data-tools', enchant.tools.join(','));
+            card.setAttribute('data-quality', enchant.quality);
+
+            let effectStr = enchant.baseEffect;
+            // 注意：这里不需要额外 replace，因为模板中本来就是 {key}
+            // 所以直接传入即可
+
+            card.innerHTML = `
+                <div class="armor-header" onclick="toggleDetails(this)">
+                    <div class="armor-title">
+                        ${enchant.name}<span class="quality" data-tier="${enchant.quality}">· ${enchant.quality}</span>
+                    </div>
+                    <div class="toggle-btn">＋</div>
+                </div>
+                <div class="details-table collapsed">
+                    <table class="compact-table">
+                        <tr><th>等级</th><th>适用工具</th><th>附魔效果</th><th>冲突附魔</th><th>参考价格</th></tr>
+                        ${generateLevels(enchant, effectStr)}
+                    </table>
+                </div>
+            `;
+            toolCard.appendChild(card);
+        });
+
+        content.appendChild(toolCard);
+    });
+}
+
+function generateLevels(enchant, template) {
+    // 👇 关键修改：支持 maxLevel
+    const maxLvl = enchant.maxLevel || 7;
+    let rows = '';
+    for (let level = 1; level <= maxLvl; level++) {
+        let effect = template;
+        Object.entries(enchant.effectRules).forEach(([key, rule]) => {
+            let value = rule.base + rule.perLevel * (level - 1);
+            if (rule.floor) value = Math.floor(value);
+            if (Number.isInteger(value)) {
+                effect = effect.replace(new RegExp(`{${key}}`, 'g'), String(value));
+            } else {
+                effect = effect.replace(new RegExp(`{${key}}`, 'g'), value.toFixed(2).replace(/\.?0+$/, ''));
+            }
+        });
+
+        const price = enchant.priceBase + enchant.pricePerLevel * (level - 1);
+        const tools = enchant.tools.join('、');
+
+        rows += `
+            <tr>
+                <td>${level}</td>
+                <td>${tools}</td>
+                <td>${effect}</td>
+                <td>${enchant.conflicts || '无'}</td>
+                <td><span class="price">${price}金币</span></td>
+            </tr>
+        `;
+    }
+    return rows;
+}
+
+// 折叠/展开
+function toggleDetails(header) {
+    const table = header.nextElementSibling;
+    const btn = header.querySelector('.toggle-btn');
+    const isCollapsed = table.classList.contains('collapsed');
+    table.classList.toggle('collapsed', !isCollapsed);
+    btn.textContent = isCollapsed ? '－' : '＋';
+}
+
+// 筛选逻辑
+function filterContent() {
+    const search = document.getElementById("searchInput").value.trim().toLowerCase();
+    const quality = document.getElementById("qualityFilter").value;
+    const tool = document.getElementById("toolFilter").value;
+
+    const toolCards = document.querySelectorAll(".tool-card");
+    let hasAnyVisible = false;
+
+    toolCards.forEach(card => {
+        if (card.classList.contains('info-card')) return;
+        let hasVisibleChild = false;
+        const armorCards = card.querySelectorAll(".armor-card");
+
+        armorCards.forEach(armorCard => {
+            const title = armorCard.querySelector(".armor-title").textContent.split('·')[0].trim().toLowerCase();
+            const dataQuality = armorCard.getAttribute("data-quality") || "";
+            const dataTools = armorCard.getAttribute("data-tools") || "";
+
+            const toolList = dataTools.split(',').map(t => t.trim());
+            const matchesSearch = search === "" || title.includes(search);
+            const matchesQuality = quality === "" || dataQuality === quality;
+            const matchesTool = tool === "" || toolList.includes(tool);
+
+            if (matchesSearch && matchesQuality && matchesTool) {
+                hasVisibleChild = true;
+                armorCard.style.display = "block";
+            } else {
+                armorCard.style.display = "none";
+            }
+        });
+
+        card.style.display = hasVisibleChild ? "block" : "none";
+        if (hasVisibleChild) hasAnyVisible = true;
+    });
+
+    document.getElementById("noResults").style.display = hasAnyVisible ? "none" : "block";
+}
+
+function resetFilters() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("qualityFilter").value = "";
+    document.getElementById("toolFilter").value = "";
+    filterContent();
+}
+
+// 初始化
+window.addEventListener("DOMContentLoaded", () => {
+    generateEnchantmentHTML();
+    filterContent();
+});
+
+document.getElementById("searchInput").addEventListener("input", filterContent);
+document.getElementById("qualityFilter").addEventListener("change", filterContent);
+document.getElementById("toolFilter").addEventListener("change", filterContent);
+    </script>
+</body>
+</html>
